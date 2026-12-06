@@ -1,0 +1,30 @@
+[package]
+name = "griphook"
+version = "0.1.0"
+description = "Griphook — Azure Key Vault secrets editor (Tauri shell, P0 skeleton)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# custom-protocol => production asset semantics (tauri://localhost origin,
+# is_dev()=false) with plain `cargo build` — no tauri CLI required.
+tauri = { version = "2", features = ["custom-protocol"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# native-tls => Schannel on Windows => Windows certificate store.
+# Enterprise CAs installed machine/user-wide "just work".
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+base64 = "0.22"
+sha2 = "0.10"
+rand = "0.8"
+open = "5"
+urlencoding = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# async mutex for session state — commands hold it across .await (std::sync::Mutex
+# guards would make the command futures !Send).
+tokio = { version = "1", features = ["sync"] }
+
+[profile.release]
+strip = true

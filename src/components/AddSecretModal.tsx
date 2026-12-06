@@ -125,25 +125,25 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
     <Portal>
       <div className="fixed inset-0 z-[9999] overflow-y-auto">
         {/* Backdrop */}
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={handleClose} />
+        <div className="fixed inset-0 bg-gray-500/75 transition-opacity" onClick={handleClose} />
         
         {/* Modal Container */}
         <div className="flex items-center justify-center min-h-screen px-4 py-4">
           {/* Modal */}
-          <div className="relative w-full max-w-lg p-6 bg-white shadow-xl rounded-lg transform transition-all"
+          <div className="relative w-full max-w-lg p-6 bg-white dark:bg-zinc-900 shadow-xl rounded-lg transform transition-all"
           >
           {/* Header */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center">
-              <Plus className="h-6 w-6 text-blue-600 mr-2" />
-              <h3 className="text-lg font-medium text-gray-900">
+              <Plus className="h-6 w-6 text-blue-600 dark:text-blue-400 mr-2" />
+              <h3 className="text-lg font-medium text-gray-900 dark:text-zinc-100">
                 Add New Secret
               </h3>
             </div>
             <button
               onClick={handleClose}
               disabled={loading}
-              className="text-gray-400 hover:text-gray-600 transition-colors disabled:cursor-not-allowed"
+              className="text-gray-400 dark:text-zinc-500 hover:text-gray-600 dark:hover:text-zinc-400 transition-colors disabled:cursor-not-allowed"
             >
               <X className="h-5 w-5" />
             </button>
@@ -152,7 +152,7 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Secret Name */}
             <div>
-              <label htmlFor="secretName" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="secretName" className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-1">
                 Secret Name *
               </label>
               <input
@@ -162,25 +162,25 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
                 onChange={(e) => setName(e.target.value)}
                 placeholder="my-secret-name"
                 className={`w-full px-3 py-2 border rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  errors.name ? 'border-red-300' : 'border-gray-300'
+                  errors.name ? 'border-red-300 dark:border-red-700' : 'border-gray-300 dark:border-zinc-600'
                 }`}
                 disabled={loading}
                 maxLength={127}
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center">
                   <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.name}
                 </p>
               )}
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
                 Only letters, numbers, and hyphens are allowed. Maximum 127 characters.
               </p>
             </div>
 
             {/* Secret Value */}
             <div>
-              <label htmlFor="secretValue" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="secretValue" className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-1">
                 Secret Value *
               </label>
               <textarea
@@ -190,12 +190,12 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
                 placeholder="Enter your secret value..."
                 rows={4}
                 className={`w-full px-3 py-2 border rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical ${
-                  errors.value ? 'border-red-300' : 'border-gray-300'
+                  errors.value ? 'border-red-300 dark:border-red-700' : 'border-gray-300 dark:border-zinc-600'
                 }`}
                 disabled={loading}
               />
               {errors.value && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center">
                   <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.value}
                 </p>
@@ -204,14 +204,14 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
 
             {/* Content Type */}
             <div>
-              <label htmlFor="contentType" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="contentType" className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-1">
                 Content Type (Optional)
               </label>
               <select
                 id="contentType"
                 value={contentType}
                 onChange={(e) => setContentType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-zinc-600 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 disabled={loading}
               >
                 <option value="">Select content type...</option>
@@ -221,7 +221,7 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
                 <option value="application/x-pkcs12">PKCS#12</option>
                 <option value="application/xml">XML</option>
               </select>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
                 Specify the content type to help identify the secret format.
               </p>
             </div>
@@ -229,14 +229,14 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
             {/* Tags */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300">
                   Tags (Optional)
                 </label>
                 <button
                   type="button"
                   onClick={addTag}
                   disabled={loading}
-                  className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   + Add Tag
                 </button>
@@ -251,7 +251,7 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
                         value={tag.key}
                         onChange={(e) => updateTag(index, 'key', e.target.value)}
                         placeholder="Key"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="flex-1 px-3 py-2 border border-gray-300 dark:border-zinc-600 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         disabled={loading}
                       />
                       <input
@@ -259,14 +259,14 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
                         value={tag.value}
                         onChange={(e) => updateTag(index, 'value', e.target.value)}
                         placeholder="Value"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="flex-1 px-3 py-2 border border-gray-300 dark:border-zinc-600 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         disabled={loading}
                       />
                       <button
                         type="button"
                         onClick={() => removeTag(index)}
                         disabled={loading}
-                        className="px-2 py-2 text-red-600 hover:text-red-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-2 py-2 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -276,7 +276,7 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
               )}
               
               {errors.tags && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center">
                   <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.tags}
                 </p>
@@ -284,19 +284,19 @@ export default function AddSecretModal({ isOpen, onClose, onAdd, loading }: AddS
             </div>
 
             {/* Actions */}
-            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-zinc-700">
               <button
                 type="button"
                 onClick={handleClose}
                 disabled={loading}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-600 rounded-md hover:bg-gray-50 dark:hover:bg-zinc-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
               >
                 {loading ? (
                   <>

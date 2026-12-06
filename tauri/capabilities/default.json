@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Core IPC for the Griphook bridge (window.griphook.* -> tauri invoke). No fs/shell/http plugins are granted: every Azure call goes through Rust commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

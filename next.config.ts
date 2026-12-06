@@ -1,43 +1,19 @@
 import type { NextConfig } from "next";
 
+/**
+ * Tauri renderer config.
+ *
+ * The app ships as a static export (dist/) loaded by the Tauri WebView
+ * (frontendDist in tauri/tauri.conf.json). There is no web server: auth,
+ * Key Vault and TLS all live in the Rust backend (tauri/src/) behind the
+ * window.griphook bridge, and the renderer makes no network calls at all.
+ */
 const nextConfig: NextConfig = {
-  // Use standalone for Docker deployment
-  output: 'standalone',
+  output: 'export',
+  distDir: 'dist',
 
-  // Keep undici external so Next.js doesn't bundle it — needed for instrumentation.ts
-  // to patch undici's global dispatcher for corporate TLS trust
-  serverExternalPackages: ['undici'],
-
-  // Development and production optimizations
   experimental: {
     optimizePackageImports: ['lucide-react'],
-  },
-  
-  // Security headers for production
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          },
-        ],
-      },
-    ];
   },
 };
 
