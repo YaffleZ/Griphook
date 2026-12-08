@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Edit, Save, X, Calendar, Tag } from 'lucide-react';
+import { Eye, EyeOff, Edit, Save, X, Calendar, Tag, Loader2 } from 'lucide-react';
 
 interface KeyVaultSecret {
   id: string;
@@ -21,6 +21,7 @@ interface SecretCardProps {
   isEditing: boolean;
   isVisible: boolean;
   value: string;
+  isLoading?: boolean;
   onSelect: () => void;
   onEdit: () => void;
   onSave: (value: string) => void;
@@ -35,6 +36,7 @@ export default function SecretCard({
   isEditing,
   isVisible,
   value,
+  isLoading = false,
   onSelect,
   onEdit,
   onSave,
@@ -86,7 +88,7 @@ export default function SecretCard({
               className="mt-1 h-4 w-4 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-zinc-600 rounded focus:ring-blue-500"
             />
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-zinc-100 break-words" title={secret.name}>
+              <h3 className="text-sm font-medium text-gray-900 dark:text-zinc-100 break-all" title={secret.name}>
                 {secret.name}
               </h3>
               {secret.contentType && (
@@ -165,9 +167,16 @@ export default function SecretCard({
             />
           ) : (
             <div className="bg-gray-50 dark:bg-zinc-800/60 rounded-md p-3">
-              <code className="text-sm text-gray-800 dark:text-zinc-200 break-all">
-                {value || 'Loading...'}
-              </code>
+              {isLoading ? (
+                <span className="inline-flex items-center text-sm text-gray-500 dark:text-zinc-400">
+                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                  Loading...
+                </span>
+              ) : (
+                <code className="text-sm text-gray-800 dark:text-zinc-200 break-all">
+                  {value || 'Not loaded'}
+                </code>
+              )}
             </div>
           )}
         </div>

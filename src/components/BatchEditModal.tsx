@@ -152,7 +152,7 @@ export default function BatchEditModal({
         
         if (originalSecret) {
           // This is an existing secret - check if value changed
-          if (secretValues[secret.name] !== secret.value) {
+          if (secretValues[secret.name] !== undefined && secretValues[secret.name] !== secret.value) {
             updates.push({
               name: secret.name,
               value: secret.value
@@ -231,7 +231,7 @@ export default function BatchEditModal({
         
         if (originalSecret) {
           // This is an existing secret - check if value changed
-          if (secretValues[secret.name] !== secret.value) {
+          if (secretValues[secret.name] !== undefined && secretValues[secret.name] !== secret.value) {
             updates.push(secret);
           }
         } else {
@@ -354,7 +354,7 @@ export default function BatchEditModal({
                       <p className="text-sm font-medium text-blue-700 dark:text-blue-300">Updates ({changedSecrets.updates.length}):</p>
                       <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1 ml-4">
                         {changedSecrets.updates.map((secret: any) => (
-                          <li key={secret.name} className="font-mono">
+                          <li key={secret.name} className="font-mono break-all">
                             • {secret.name}
                           </li>
                         ))}
@@ -366,7 +366,7 @@ export default function BatchEditModal({
                       <p className="text-sm font-medium text-blue-700 dark:text-blue-300">New secrets ({changedSecrets.newSecrets.length}):</p>
                       <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1 ml-4">
                         {changedSecrets.newSecrets.map((secret: any) => (
-                          <li key={secret.name} className="font-mono text-green-600 dark:text-green-400">
+                          <li key={secret.name} className="font-mono text-green-600 dark:text-green-400 break-all">
                             + {secret.name}
                           </li>
                         ))}
@@ -378,7 +378,7 @@ export default function BatchEditModal({
                       <p className="text-sm font-medium text-blue-700 dark:text-blue-300">Deletions ({changedSecrets.deletedSecrets.length}):</p>
                       <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1 ml-4">
                         {changedSecrets.deletedSecrets.map((secret: any) => (
-                          <li key={secret.name} className="font-mono text-red-600 dark:text-red-400">
+                          <li key={secret.name} className="font-mono text-red-600 dark:text-red-400 break-all">
                             - {secret.name}
                           </li>
                         ))}

@@ -24,7 +24,7 @@ use tauri::WebviewUrl;
 use tauri::WebviewWindowBuilder;
 use types::{
     ApiResult, AuthSession, BatchResultItem, IdentityInfo, KeyVaultInfo, PermissionCheckResult,
-    SecretListItem, SessionState,
+    SecretListItem, SecretValue, SessionState,
 };
 
 fn main() {
@@ -200,10 +200,10 @@ async fn kv_get(
     session: tauri::State<'_, tokio::sync::Mutex<SessionState>>,
     vault_url: String,
     name: String,
-) -> Result<ApiResult<String>, String> {
+) -> Result<ApiResult<SecretValue>, String> {
     let token = vault_token!(session);
     match keyvault::get_secret(&vault_url, &name, &token).await {
-        Ok(value) => Ok(ApiResult::ok(value)),
+        Ok(value) => Ok(ApiResult::ok(SecretValue { value })),
         Err(e) => Ok(ApiResult::err(e)),
     }
 }

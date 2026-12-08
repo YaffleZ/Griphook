@@ -91,6 +91,13 @@ pub struct BatchResultItem {
     pub error: Option<String>,
 }
 
+/// Payload for `kv:get` — one secret's value. Mirrors the renderer contract
+/// in src/types/griphook.ts (`getSecret` -> `ApiResult<{ value: string }>`).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SecretValue {
+    pub value: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PermissionSolution {

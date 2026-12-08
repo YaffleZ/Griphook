@@ -91,6 +91,7 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
     total: 0
   });
   const [isBatchLoading, setIsBatchLoading] = useState(false);
+  const [valueLoading, setValueLoading] = useState<{ [key: string]: boolean }>({});
   const [secretsLoadTime, setSecretsLoadTime] = useState<number | null>(null);
   const [permissionCheck, setPermissionCheck] = useState<PermissionCheckResult | null>(null);
 
@@ -186,7 +187,9 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
   // Load a single secret value (click-to-reveal)
   const loadSecretValue = async (name: string) => {
     if (!api) return;
-    setLoading(true);
+    // Per-secret flag only: toggling the global `loading` here would blank
+    // out the whole editor while a single value is being fetched.
+    setValueLoading((prev) => ({ ...prev, [name]: true }));
     setError(null);
 
     try {
@@ -208,7 +211,7 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
       console.error(`Failed to load secret ${name}:`, err);
       setError(err instanceof Error ? err.message : 'Failed to load secret value');
     } finally {
-      setLoading(false);
+      setValueLoading((prev) => ({ ...prev, [name]: false }));
     }
   };
 
@@ -263,6 +266,18 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
       setIsBatchLoading(false);
       setLoadingProgress({ current: 0, total: 0 });
     }
+  };
+
+  // Batch edit works off loaded values: fetch anything not retrieved yet
+  // before opening the modal, otherwise every secret seeds as an empty string.
+  const openBatchEdit = async () => {
+    const missing = secrets
+      .filter((s) => secretValues[s.name] === undefined)
+      .map((s) => s.name);
+    if (missing.length > 0) {
+      await batchLoadSecretValues(missing);
+    }
+    setShowBatchEdit(true);
   };
 
   // Add a new secret
@@ -561,8 +576,8 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
 
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => setShowBatchEdit(true)}
-            disabled={!secrets.length}
+            onClick={openBatchEdit}
+            disabled={!secrets.length || isBatchLoading}
             className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-zinc-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             title="Batch edit secrets in JSON format"
           >
@@ -803,6 +818,7 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
               isEditing={editingSecret === secret.name}
               isVisible={visibleValues[secret.name] || false}
               value={secretValues[secret.name] || ''}
+              isLoading={!!valueLoading[secret.name]}
               onSelect={() => toggleSecretSelection(secret.name)}
               onEdit={() => startEditing(secret.name)}
               onSave={(value) => updateSecret(secret.name, value)}
@@ -810,7 +826,12 @@ export default function KeyVaultEditor({ keyVault }: KeyVaultEditorProps) {
               onToggleVisibility={() => {
                 const newValue = !(visibleValues[secret.name] || false);
                 setVisibleValues((prev) => ({ ...prev, [secret.name]: newValue }));
-                if (newValue && !secretValues[secret.name]) {
+                // Fetch on first reveal only; skip while a fetch is in flight.
+                if (
+                  newValue &&
+                  secretValues[secret.name] === undefined &&
+                  !valueLoading[secret.name]
+                ) {
                   loadSecretValue(secret.name);
                 }
               }}
