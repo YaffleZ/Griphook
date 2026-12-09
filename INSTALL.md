@@ -8,32 +8,130 @@ Griphook is a desktop application for managing Azure Key Vault secrets. It runs 
 
 **To build from source:**
 - Node.js 20+
-- Rust (stable; on Windows the MSVC toolchain — `rustup` default host)
+- Rust toolchain (`cargo` / `rustc`) — install once per machine, see [Installing Rust (cargo)](#installing-rust-cargo) below
 - An Azure account with access to at least one Key Vault
 
 ---
 
+## Installing Rust (cargo)
+
+`cargo` ships with the Rust toolchain, installed through [rustup](https://rustup.rs). Do this once per machine, before the build steps below.
+
+### macOS
+
+1. Install the Xcode Command Line Tools (provides the linker and macOS SDK):
+
+   ```bash
+   xcode-select --install
+   ```
+
+   Skip this if it reports the tools are already installed. Full Xcode is only needed when targeting iOS — Griphook is desktop-only.
+
+2. Run the rustup installer and accept the default options (press Enter at each prompt):
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+
+   Tauri's docs note this script is audited and does what it says — but it is always wise to review it at https://sh.rustup.rs/ before piping it to a shell.
+
+   On Apple Silicon the default host (`aarch64-apple-darwin`) is correct — no extra steps needed.
+
+3. Make `cargo` available in your current shell (or simply open a new terminal window):
+
+   ```bash
+   source "$HOME/.cargo/env"
+   ```
+
+4. Verify:
+
+   ```bash
+   cargo --version
+   rustc --version
+   ```
+
+**Homebrew alternative:** if you have Homebrew, `brew install rust` installs `cargo` and `rustc` directly — no rustup needed. The Xcode Command Line Tools from step 1 are still required for linking. Note this installs a single toolchain without rustup's version management; rustup (the official installer above) remains the recommended route if you ever need to switch toolchains.
+
+### Windows
+
+1. Install the MSVC build tools — the Rust MSVC toolchain needs the C++ compiler and Windows SDK:
+   - Download [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), run the installer, tick **Desktop development with C++**, and install.
+   - If `rustup-init` already ran and complained about a missing linker, install this first and retry the build.
+
+2. Install rustup (this installs `cargo`, `rustc`, and the stable toolchain):
+   - Download and run [rustup-init.exe](https://rustup.rs), and accept the default options (option 1); or
+   - From PowerShell (the command Tauri's docs give):
+
+     ```powershell
+     winget install --id Rustlang.Rustup
+     ```
+
+3. Open a **new** terminal window so the updated PATH is picked up, then verify:
+
+   ```powershell
+   cargo --version
+   rustc --version
+   ```
+
+   `rustc -Vv` should report `host: x86_64-pc-windows-msvc` (or `aarch64-pc-windows-msvc` on ARM). Tauri requires the MSVC toolchain to be the default host triple — if you already had Rust installed under another host (e.g. `gnu`), switch it with:
+
+   ```powershell
+   rustup default stable-msvc
+   ```
+
+   and restart the terminal (sometimes the whole system) for the change to take effect.
+
+For the full list of platform dependencies (WebView2, Linux packages, mobile targets), see [Tauri's prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+---
+
 ## Step 1 — Build
+
+Common to all platforms:
 
 ```bash
 git clone https://github.com/YaffleZ/Griphook.git
 cd Griphook
 npm install
 npm run build          # Next.js static export → dist/
+```
+
+**macOS** — build the packaged app and installer (the default route):
+
+```bash
+cargo install tauri-cli   # once per machine; the Tauri bundler CLI
 cd tauri
-cargo build --release  # → tauri/target/release/griphook(.exe)
+cargo tauri build         # → tauri/target/release/bundle/macos/Griphook.app
+                          #   tauri/target/release/bundle/dmg/Griphook_<version>_<arch>.dmg
+```
+
+**Windows / Linux** — plain cargo build:
+
+```bash
+cd tauri
+cargo build --release     # binary lands in tauri/target/release/ (relative to repo root)
 ```
 
 ## Step 2 — Launch
 
-Run the binary:
+**macOS** — install and launch like any other Mac app:
+
+1. Double-click `tauri/target/release/bundle/dmg/Griphook_<version>_<arch>.dmg` (e.g. `Griphook_0.1.0_aarch64.dmg`)
+2. Drag **Griphook** to **Applications**
+3. Launch Griphook from Launchpad or Applications
+
+The `.app` is also available without the installer wrapper: `tauri/target/release/bundle/macos/Griphook.app`. Unsigned local builds run without Gatekeeper prompts; if you hand the `.dmg` to someone else, they may need to right-click → **Open** on first launch.
+
+**Windows / Linux** — run the binary (paths relative to the repo root):
 
 ```bash
-./target/release/griphook        # macOS / Linux
-.\target\release\griphook.exe    # Windows
+tauri/target/release/griphook        # Linux
+tauri\target\release\griphook.exe    # Windows (PowerShell or cmd)
 ```
 
-The Griphook window opens (1440×900).
+The Griphook window opens.
+
+> **macOS alternative (no Tauri CLI):** `cargo build --release` also works — run `tauri/target/release/griphook` from a terminal. The process is then tied to that terminal window; closing it quits Griphook.
 
 ## Step 3 — Sign in with Azure
 
@@ -81,10 +179,12 @@ git pull
 npm install
 npm run build
 cd tauri
-cargo build --release
+cargo tauri build        # macOS — rebuild the .app/.dmg
+# or
+cargo build --release    # Windows / Linux — rebuild the binary
 ```
 
-Then relaunch the binary.
+Then relaunch Griphook (on macOS, drag the new `.app` over the old one, or reinstall the new `.dmg`).
 
 ---
 
@@ -113,8 +213,11 @@ Assign roles in the Azure Portal under your Key Vault → **Access control (IAM)
 - Check the subscription selection screen — make sure the right subscriptions are ticked
 - Try entering the vault URL manually if discovery fails
 
+**`cargo: command not found`**
+- rustup isn't installed yet, or the terminal wasn't restarted after installing. See [Installing Rust (cargo)](#installing-rust-cargo). On macOS, run `source "$HOME/.cargo/env"` first.
+
 **`cargo build` fails on Windows**
-- Install the MSVC toolchain: `rustup toolchain install stable` plus Visual Studio Build Tools with "Desktop development with C++"
+- The MSVC toolchain is missing: install Visual Studio Build Tools with the "Desktop development with C++" workload, then run `rustup toolchain install stable` (see [Installing Rust (cargo)](#installing-rust-cargo)).
 - WebView2 runtime is required; it ships with Windows 10/11 and Edge
 
 **The window opens blank**
